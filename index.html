@@ -9,7 +9,7 @@
 <style>
 :root{color-scheme:light;--paper:#f4ecd9;--surface:#fffaf0;--ink:#2b2620;--muted:#6d6152;--shu:#b83a2e;--ai:#2e4a6b;--midori:#3d6b4f;--line:#d8c9a8;--gold:#a5761f}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",system-ui,sans-serif;line-height:1.65}
-.skip{position:absolute;left:-9999px}.skip:focus{left:12px;top:12px;background:#fff;padding:12px;z-index:5}
+.skip{position:absolute;left:-9999px;min-height:48px;display:inline-flex;align-items:center}.skip:focus{left:12px;top:12px;background:#fff;padding:12px;z-index:5}
 header,main,footer{max-width:980px;margin:auto;padding:20px}header{padding-top:34px}
 h1{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:clamp(2.2rem,7vw,3.6rem);margin:0;letter-spacing:.08em}
 .lede{color:var(--muted);max-width:42em}.rank{display:flex;gap:16px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
@@ -246,7 +246,12 @@ $("submit").onclick=()=>{
    render();$("status").textContent=msg+"今日の注文を封しました。連続"+state.daily.streak+"日。";toast(msg);
  }else{render();$("status").textContent=msg+"自由貼りが完成しました。";toast(msg)}
 };
-$("resetAll").onclick=()=>{if(!confirm("星・切手帖・連続記録をすべて消しますか？"))return;
+let resetArmed=false;
+$("resetAll").onclick=()=>{
+ if(!resetArmed){resetArmed=true;$("resetAll").textContent="本当に消す（もう一度押す）";
+   toast("星・切手帖・連続記録を消します。よければもう一度押してください。");
+   setTimeout(()=>{resetArmed=false;$("resetAll").textContent="記録を消す"},5000);return}
+ resetArmed=false;$("resetAll").textContent="記録を消す";
  state=sanitize(null);try{localStorage.removeItem(KEY)}catch(e){toast("記録を消せませんでした。");return}
  startOrder(0);toast("記録を消しました。")};
 render();
